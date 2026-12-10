@@ -1,4 +1,4 @@
-export type AIAction = 'question' | 'outline' | 'flow' | 'review';
+export type AIAction = 'question' | 'coach' | 'outline' | 'flow' | 'review' | 'script';
 export type ServerStatus = 'checking' | 'configured' | 'unconfigured' | 'unreachable';
 type RequestEvent = 'success' | 'invalid' | 'failed';
 let observer: ((event: RequestEvent, code: string) => void) | null = null;

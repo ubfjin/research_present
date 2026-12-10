@@ -41,7 +41,7 @@ function suggest(text: string, parts: Part[]): Proposal | null {
   return null;
 }
 
-export function FlowAssistant({ parts, onApply, aiEnabled, accessCode, context }: { parts: Part[]; onApply: (parts: Part[]) => void; aiEnabled: boolean; accessCode: string; context: { research: string; audience: string; knowledge: string; message: string; minutes: number } }) {
+export function FlowAssistant({ parts, onApply, onReject, aiEnabled, accessCode, context }: { parts: Part[]; onApply: (parts: Part[], detail: string) => void; onReject: (detail: string) => void; aiEnabled: boolean; accessCode: string; context: { research: string; audience: string; knowledge: string; message: string; minutes: number } }) {
   const [input, setInput] = useState('');
   const [log, setLog] = useState<{ role: 'user' | 'assistant'; text: string }[]>([]);
   const [proposal, setProposal] = useState<Proposal | null>(null);
@@ -83,7 +83,7 @@ export function FlowAssistant({ parts, onApply, aiEnabled, accessCode, context }
     <p className="flow-assistant-intro">원하는 변화를 말해 보세요. 제안을 확인한 뒤 적용할 수 있습니다.</p>
     <div className="quick-prompts">{['결과를 앞에서 먼저 보여줘', '방법 설명을 줄여줘', '도입을 늘려줘', '한계 구간을 추가해줘'].map(x => <button key={x} disabled={busy} onClick={() => send(x)}>{x}</button>)}</div>
     <div className="flow-chat">{log.length ? log.map((m, i) => <div key={i} className={`flow-chat-item ${m.role}`}><small>{m.role === 'user' ? '나' : '도우미'}</small><p>{m.text}</p></div>) : <p className="flow-chat-empty">예시를 누르거나 아래에 요청을 적어 보세요.</p>}</div>
-    {proposal && <div className="proposal"><strong>변경안 미리보기</strong><p>{proposal.title}</p><small>{proposal.detail}</small><div><button className="primary" onClick={() => { onApply(proposal.parts); setLog(xs => [...xs, { role: 'assistant', text: '변경안을 흐름에 적용했습니다. 왼쪽에서 직접 더 수정할 수 있습니다.' }]); setProposal(null); }}><Check size={15}/> 적용</button><button className="secondary" onClick={() => setProposal(null)}><X size={15}/> 취소</button></div></div>}
+    {proposal && <div className="proposal"><strong>변경안 미리보기</strong><p>{proposal.title}</p><small>{proposal.detail}</small><div><button className="primary" onClick={() => { onApply(proposal.parts, proposal.detail); setLog(xs => [...xs, { role: 'assistant', text: '변경안을 흐름에 적용했습니다. 왼쪽에서 직접 더 수정할 수 있습니다.' }]); setProposal(null); }}><Check size={15}/> 적용</button><button className="secondary" onClick={() => { onReject(proposal.detail); setLog(xs => [...xs, { role: 'assistant', text: '이번 변경안은 적용하지 않았습니다.' }]); setProposal(null); }}><X size={15}/> 취소</button></div></div>}
     <div className="flow-compose"><textarea rows={3} value={input} onChange={e => setInput(e.target.value)} placeholder="예: 결과를 더 먼저 보여줘"/><button onClick={() => send()} disabled={!input.trim() || busy}><Send size={17}/></button></div>{busy && <small>변경안을 준비하고 있습니다…</small>}
   </aside>;
 }
