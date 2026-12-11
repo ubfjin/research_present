@@ -65,6 +65,8 @@ export function normalizeProject(project, fresh) {
     coaching: Array.isArray(project?.coaching) ? project.coaching : [],
     revisions: Array.isArray(project?.revisions) ? project.revisions : [],
     script: Array.isArray(project?.script) ? project.script : [],
+    materials: Array.isArray(project?.materials) ? project.materials : [],
+    pdfSources: Array.isArray(project?.pdfSources) ? project.pdfSources : [],
     initialExplanation: project?.initialExplanation || '',
     requestedScript: Boolean(project?.requestedScript),
   };

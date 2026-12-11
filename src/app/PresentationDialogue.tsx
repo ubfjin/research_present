@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { ArrowRight, MessageCircle, Send } from 'lucide-react';
 import { askAI } from './aiClient';
 import { demoCandidates, hasResearcherDirection, nextCoachPrompt, requestedSupport } from './coachLogic.mjs';
+import { materialContext, researchExcerpt } from './materialUtils.mjs';
 
 export type DialogueMessage = { role: 'audience' | 'researcher'; text: string; source?: 'ai' | 'demo'; kind?: 'answer' | 'blocked' | 'candidate' };
 export type CoachSnapshot = { question: string; focus: string; conclusion: string; evidence: string; background: string; openIssue: string; candidates: { text: string; reason: string }[]; source: 'ai' | 'demo' };
-type Project = { research: string; audience: string; knowledge: string; relevance: string; message: string; initialExplanation?: string; dialogue?: DialogueMessage[]; coach?: CoachSnapshot };
+type Project = { research: string; materials?: { kind: string; name: string; page?: number; caption: string; analysis?: { description: string; visibleText: string; uncertainties: string; suggestedExplanation: string }; confirmed?: boolean }[]; audience: string; knowledge: string; relevance: string; message: string; initialExplanation?: string; dialogue?: DialogueMessage[]; coach?: CoachSnapshot };
 
 export function PresentationDialogue({ project, onUpdate, onContinue, aiEnabled, accessCode }: {
   project: Project;
@@ -37,7 +38,7 @@ export function PresentationDialogue({ project, onUpdate, onContinue, aiEnabled,
     setError('');
     try {
       const result = await askAI<Omit<CoachSnapshot, 'source'>>('coach', {
-        research: project.research.slice(0, 18000), audience: project.audience, knowledge: project.knowledge,
+        research: researchExcerpt(project.research), materials: materialContext(project.materials), audience: project.audience, knowledge: project.knowledge,
         relevance: project.relevance, message: currentMessage, dialogue: updated.slice(-16), support: level,
       }, accessCode);
       const next: CoachSnapshot = { ...result, source: 'ai' };

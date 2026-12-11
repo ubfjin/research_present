@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, MessageCircle, Send, X } from 'lucide-react';
 import { askAI } from './aiClient';
 
-type Part = { id: string; title: string; purpose: string; minutes: number; claim: string; evidence: string; visual: string; concern: string };
+type Part = { id: string; title: string; purpose: string; minutes: number; claim: string; evidence: string; visual: string; visualMaterialId?: string; concern: string };
 type Proposal = { title: string; detail: string; parts: Part[] };
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -66,7 +66,7 @@ export function FlowAssistant({ parts, onApply, onReject, aiEnabled, accessCode,
         next = { title: 'AI가 제안한 발표 흐름', detail: result.explanation, parts: result.sections.map((section, index) => {
           const original = parts.find(x => x.title === section.title && !used.has(x.id)) || (parts[index] && !used.has(parts[index].id) ? parts[index] : undefined);
           if (original) used.add(original.id);
-          return { ...section, id: original?.id || newId(), minutes: Math.max(.5, Number(section.minutes) || 1) };
+          return { ...section, id: original?.id || newId(), visualMaterialId: original?.visualMaterialId, minutes: Math.max(.5, Number(section.minutes) || 1) };
         }) };
       } else {
         next = suggest(query, parts);
